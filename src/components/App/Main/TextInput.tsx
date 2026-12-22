@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
-import { Text, useInput } from "ink";
+import { Box, Text, useInput } from "ink";
 import chalk from "chalk";
+import { useTreeLabel } from "../../../useTreeLabel.js";
 
 const segmenter = new Intl.Segmenter();
 
@@ -15,7 +16,14 @@ const nextStop = (value: string, caret: number) =>
   stops(value).find(stop => stop > caret) ?? value.length;
 
 /** A one-line text field, like ink-text-input, which keeps its caret to itself. */
-export const TextInput = (props: { value: string; onChange: (value: string) => void }) => {
+export const TextInput = (props: {
+  /** What screen readers and agents call the field. */
+  label: string;
+  isFocused: boolean;
+  value: string;
+  onChange: (value: string) => void;
+}) => {
+  const treeLabel = useTreeLabel();
   const [caret, setCaret] = useState(props.value.length);
   // Several keys can arrive before the next render.
   const current = useRef({ value: props.value, caret });
@@ -44,10 +52,23 @@ export const TextInput = (props: { value: string; onChange: (value: string) => v
 
   const end = nextStop(props.value, caret);
   return (
-    <Text>
-      {props.value.slice(0, caret)}
-      {chalk.inverse(props.value.slice(caret, end) || " ")}
-      {props.value.slice(end)}
-    </Text>
+    <Box
+      aria-role="searchbox"
+      aria-label={treeLabel(props.label)}
+      aria-valuetext={props.value}
+      accessibilityFocused={props.isFocused}
+      accessibilitySelection={{ anchor: caret, focus: caret }}
+      accessibilityActions={{
+        setValue: value => update(value, value.length),
+        // There's no selection here, only a caret.
+        setSelection: ({ focus }) => update(current.current.value, focus),
+      }}
+    >
+      <Text>
+        {props.value.slice(0, caret)}
+        {chalk.inverse(props.value.slice(caret, end) || " ")}
+        {props.value.slice(end)}
+      </Text>
+    </Box>
   );
 };

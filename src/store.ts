@@ -38,14 +38,14 @@ export class Store {
   accessor selectedIndex: number = 0;
   @action
   selectNext = () => {
-    const index = this.selectedIndex + 1;
-    if (index >= 0 && this.results.length > index) {
-      this.selectedIndex = index;
-    }
+    this.select(this.selectedIndex + 1);
   };
   @action
   selectPrev = () => {
-    const index = this.selectedIndex - 1;
+    this.select(this.selectedIndex - 1);
+  };
+  @action
+  select = (index: number) => {
     if (index >= 0 && this.results.length > index) {
       this.selectedIndex = index;
     }
@@ -85,6 +85,19 @@ export class Store {
   // results
   @observable
   accessor results: Page[] = [];
+
+  /** What came of the search, in words. */
+  @computed
+  get status(): string {
+    if (!this.input.length) {
+      return "";
+    } else if (this.error) {
+      return this.error.reason;
+    } else if (this.results.length === 0) {
+      return "";
+    }
+    return this.results.length === 1 ? "1 result" : `${this.results.length} results`;
+  }
 
   // isDetailsOpen
   @observable

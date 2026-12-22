@@ -4,22 +4,52 @@ import { observer } from "mobx-react-lite";
 
 import { Page } from "../../../api.js";
 import { StoreContext } from "../../../store.js";
+import { useTreeLabel } from "../../../useTreeLabel.js";
 
 export const ResultsList = observer(() => {
   const store = useContext(StoreContext);
+  const treeLabel = useTreeLabel();
+
+  if (store.results.length === 0) return null;
 
   return (
-    <Box flexDirection={"column"}>
+    <Box flexDirection={"column"} aria-role="listbox" aria-label={treeLabel("Results")}>
       {store.results.map((result, i) => {
-        return <ResultCard result={result} i={i} key={i} isSelected={store.selectedIndex === i} />;
+        return (
+          <ResultCard
+            result={result}
+            i={i}
+            key={result.pageid}
+            isSelected={store.selectedIndex === i}
+            onFocus={() => store.select(i)}
+            onClick={() => {
+              store.select(i);
+              store.toggleDetails();
+            }}
+          />
+        );
       })}
     </Box>
   );
 });
 
-const ResultCard = (props: { result: Page; i: number; isSelected: boolean }) => {
+const ResultCard = (props: {
+  result: Page;
+  i: number;
+  isSelected: boolean;
+  onFocus: () => void;
+  onClick: () => void;
+}) => {
+  const treeLabel = useTreeLabel();
   return (
-    <Box height={3}>
+    <Box
+      height={3}
+      aria-role="option"
+      aria-label={treeLabel(props.result.title)}
+      aria-description={props.result.description}
+      aria-state={{ selected: props.isSelected }}
+      accessibilityActions={{ click: props.onClick, focus: props.onFocus }}
+    >
       <Box width={4} flexShrink={0}>
         {props.isSelected ? (
           <Text bold color="green">

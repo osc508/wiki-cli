@@ -17,6 +17,18 @@ wiki
 wiki -h
 ```
 
+## Screen readers and agents
+
+This branch is a proof of concept for [OSC 508](https://osc508.github.io). `wiki` describes itself to terminals that support it: the search field, the results, the summary and what can be done with them. Screen readers and agents can then read and use it as controls instead of a grid of characters. In other terminals nothing changes.
+
+It needs the `osc508` branch of the Ink fork in `../ink-osc508` and the OSC 508 [TypeScript library](https://github.com/osc508/typescript) in `../typescript`, both built:
+
+```
+npm install --ignore-scripts
+npm run build
+./bin/wiki
+```
+
 ## Why
 
 I love CLI, and Ink is awesome! Also, who doesn't want to read Wikipedia in the terminal? ;)
