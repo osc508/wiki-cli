@@ -16,8 +16,7 @@ export const SearchBar = observer(() => {
       </Text>
       <TextInput
         label="Keywords"
-        // The arrow keys move through the results, so the user's attention is there once there are any.
-        isFocused={store.results.length === 0}
+        hasResults={store.results.length > 0}
         value={store.input}
         onChange={store.updateInputs}
       />

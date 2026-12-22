@@ -48,6 +48,7 @@ const ResultCard = (props: {
       aria-label={treeLabel(props.result.title)}
       aria-description={props.result.description}
       aria-state={{ selected: props.isSelected }}
+      accessibilityActive={props.isSelected}
       accessibilityActions={{ click: props.onClick, focus: props.onFocus }}
     >
       <Box width={4} flexShrink={0}>

@@ -19,7 +19,8 @@ const nextStop = (value: string, caret: number) =>
 export const TextInput = (props: {
   /** What screen readers and agents call the field. */
   label: string;
-  isFocused: boolean;
+  /** Whether there is a list to choose from below the field. */
+  hasResults: boolean;
   value: string;
   onChange: (value: string) => void;
 }) => {
@@ -53,10 +54,12 @@ export const TextInput = (props: {
   const end = nextStop(props.value, caret);
   return (
     <Box
-      aria-role="searchbox"
+      aria-role="combobox"
       aria-label={treeLabel(props.label)}
       aria-valuetext={props.value}
-      accessibilityFocused={props.isFocused}
+      aria-state={{ expanded: props.hasResults }}
+      // The arrow keys move through the results, but typing goes here, so the focus stays here too.
+      accessibilityFocused
       accessibilitySelection={{ anchor: caret, focus: caret }}
       accessibilityActions={{
         setValue: value => update(value, value.length),

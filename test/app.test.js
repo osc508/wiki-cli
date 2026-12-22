@@ -67,7 +67,7 @@ const start = async (t, { isSupported = true } = {}) => {
       for (const node of update.nodes ?? []) nodes.set(node.id, node);
     }
     const list = id => [nodes.get(id), ...(nodes.get(id).children ?? []).flatMap(list)];
-    return { nodes: list(root), focused: nodes.get(focus) };
+    return { nodes: list(root), focused: nodes.get(focus), active: nodes.get(nodes.get(focus).active) };
   };
   const find = (role, label) =>
     tree().nodes.find(node => node.role === role && (!label || node.label === label));
@@ -77,6 +77,7 @@ const start = async (t, { isSupported = true } = {}) => {
     find,
     findAll: role => tree().nodes.filter(node => node.role === role),
     focused: () => tree().focused,
+    active: () => tree().active,
     written: () => written,
     act: (node, action) => send(`\u001B[?508;4;0;${node.id};${actions[action]}y`),
     setValue: (node, value) => {
@@ -92,11 +93,11 @@ test("the search field has the focus, and takes keys and values", async t => {
 
   await app.send("ot\u001B[Dx");
   assert.equal(store.input, "oxt");
-  assert.deepEqual(app.find("searchbox").sel, { anchor: 2, focus: 2 });
+  assert.deepEqual(app.find("combobox").sel, { anchor: 2, focus: 2 });
 
-  await app.setValue(app.find("searchbox"), "otter");
+  await app.setValue(app.find("combobox"), "otter");
   assert.equal(store.input, "otter");
-  assert.equal(app.find("searchbox").value, "otter");
+  assert.equal(app.find("combobox").value, "otter");
 });
 
 test("Backspace deletes an emoji whole", async t => {
@@ -106,7 +107,7 @@ test("Backspace deletes an emoji whole", async t => {
   assert.equal(store.input, "a");
 });
 
-test("results are options, and focus follows the arrow keys", async t => {
+test("results are options, and the current one follows the arrow keys while the field keeps the focus", async t => {
   const app = await start(t);
   Object.assign(store, { input: "otter", results: otters });
   await delay(100);
@@ -115,10 +116,12 @@ test("results are options, and focus follows the arrow keys", async t => {
     otters.map(({ title, description }) => [title, description])
   );
   assert.equal(app.find("status").value, "2 results");
-  assert.equal(app.focused().label, "Otter");
+  assert.equal(app.focused().label, "Keywords");
+  assert.equal(app.active().label, "Otter");
 
   await app.send("\u001B[B");
-  assert.equal(app.focused().label, "Otterbein University");
+  assert.equal(app.focused().label, "Keywords");
+  assert.equal(app.active().label, "Otterbein University");
   await app.act(app.find("option", "Otter"), "focus");
   assert.equal(store.selectedIndex, 0);
 });
@@ -132,7 +135,8 @@ test("clicking a result opens its summary, and dismissing that goes back", async
 
   await app.act(app.find("document"), "dismiss");
   assert.equal(store.isDetailsOpen, false);
-  assert.equal(app.focused().label, "Otterbein University");
+  assert.equal(app.focused().label, "Keywords");
+  assert.equal(app.active().label, "Otterbein University");
 });
 
 test("the status says why there are no results", async t => {
