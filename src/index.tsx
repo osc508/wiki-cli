@@ -1,9 +1,9 @@
 import parseArgs from "minimist";
 import React from "react";
 import { render } from "ink";
-import { Help } from "./components/Help";
-import { App } from "./components/App";
-import { DEFAULT_LANGUAGE } from "./consts";
+import { Help } from "./components/Help.js";
+import { App } from "./components/App/index.js";
+import { DEFAULT_LANGUAGE } from "./consts.js";
 
 main();
 
@@ -20,7 +20,9 @@ function main() {
   } else {
     const hl = argv.lang || DEFAULT_LANGUAGE;
     const keywords = argv._.join(" ");
-    render(<App keywords={keywords} hl={hl} />, { exitOnCtrlC: false });
+    const app = render(<App keywords={keywords} hl={hl} />, { exitOnCtrlC: false });
+    // Don't wait for requests that are still open.
+    app.waitUntilExit().then(() => process.exit(0));
   }
 }
 

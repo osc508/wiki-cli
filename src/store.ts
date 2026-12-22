@@ -1,13 +1,16 @@
-import { observable, computed, action } from "mobx";
-import { SearchError, fetchSearchResults, Page, Article, fetchArticle } from "./api";
-import { DEFAULT_LANGUAGE } from "./consts";
+import { observable, computed, action, configure } from "mobx";
+import { SearchError, fetchSearchResults, Page, Article, fetchArticle } from "./api.js";
+import { DEFAULT_LANGUAGE } from "./consts.js";
 import { createContext } from "react";
-import debounce from "lodash/debounce";
+import debounce from "lodash/debounce.js";
+
+// Actions here go on changing the store after an await.
+configure({ enforceActions: "never" });
 
 export class Store {
   // input
   @observable
-  input: string = "";
+  accessor input: string = "";
   @action
   updateInputs = (value: string) => {
     this.input = value;
@@ -32,7 +35,7 @@ export class Store {
 
   // selectedIndex
   @observable
-  selectedIndex: number = 0;
+  accessor selectedIndex: number = 0;
   @action
   selectNext = () => {
     const index = this.selectedIndex + 1;
@@ -66,7 +69,7 @@ export class Store {
 
   // article
   @observable
-  article: Article = { type: "Article", title: "", summary: "" };
+  accessor article: Article = { type: "Article", title: "", summary: "" };
   @action
   updateArticle = async () => {
     this.article.title = this.selectedTitle;
@@ -81,11 +84,11 @@ export class Store {
 
   // results
   @observable
-  results: Page[] = [];
+  accessor results: Page[] = [];
 
   // isDetailsOpen
   @observable
-  isDetailsOpen: boolean = false;
+  accessor isDetailsOpen: boolean = false;
   @action
   toggleDetails = () => {
     if (this.isDetailsOpen) {
@@ -97,13 +100,13 @@ export class Store {
   };
 
   @observable
-  isCleanUpTime: boolean = false;
+  accessor isCleanUpTime: boolean = false;
 
   @observable
-  lang = DEFAULT_LANGUAGE;
+  accessor lang = DEFAULT_LANGUAGE;
 
   @observable
-  error: SearchError | null = null;
+  accessor error: SearchError | null = null;
 }
 
 export const store = new Store();

@@ -1,17 +1,17 @@
 import React, { useContext } from "react";
-import { Text, Box, Color } from "ink";
-import TextInput from "ink-text-input";
+import { Text, Box } from "ink";
 import { observer } from "mobx-react-lite";
-import { StoreContext } from "../../../store";
+import { StoreContext } from "../../../store.js";
+import { TextInput } from "./TextInput.js";
 
 export const SearchBar = observer(() => {
   const store = useContext(StoreContext);
 
   return (
     <Box marginY={1}>
-      <Color blue>
-        <Text bold>Keywords: </Text>
-      </Color>
+      <Text bold color="blue">
+        {"Keywords: "}
+      </Text>
       <TextInput value={store.input} onChange={store.updateInputs} />
     </Box>
   );

@@ -1,7 +1,7 @@
 import got from "got";
 import wtf from "wtf_wikipedia";
 
-import { store } from "./store";
+import { store } from "./store.js";
 
 export const fetchArticle = async (title: string | number): Promise<Article | SearchError> => {
   let doc;

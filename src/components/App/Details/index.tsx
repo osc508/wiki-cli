@@ -1,10 +1,9 @@
 import React, { useContext } from "react";
 import { Box, Text, useInput } from "ink";
-import InkBox from "ink-box";
 import { observer } from "mobx-react-lite";
 import open from "open";
 
-import { StoreContext } from "../../../store";
+import { StoreContext } from "../../../store.js";
 
 export const Details = observer(() => {
   const store = useContext(StoreContext);
@@ -24,11 +23,11 @@ export const Details = observer(() => {
 
   return (
     <Box flexDirection="column" marginY={1}>
-      <InkBox borderStyle="double">
+      <Box borderStyle="double" alignSelf="flex-start">
         <Text bold>{store.article.title}</Text>
-      </InkBox>
-      <Box textWrap="wrap" marginTop={1}>
-        {store.article.summary}
+      </Box>
+      <Box marginTop={1}>
+        <Text>{store.article.summary}</Text>
       </Box>
     </Box>
   );

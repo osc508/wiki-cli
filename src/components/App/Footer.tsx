@@ -1,16 +1,15 @@
 import React, { useContext } from "react";
-import { Text, Box, Color, useInput } from "ink";
+import { Text, Box, useInput } from "ink";
 import { observer } from "mobx-react-lite";
-import { StoreContext, Store } from "../../store";
+import { StoreContext } from "../../store.js";
 
 export const Footer = observer(() => {
   const store = useContext(StoreContext);
   useInput((input, key) => {
     if (!key) return;
 
-    if (input === "c") {
+    if (key.ctrl && input === "c") {
       store.isCleanUpTime = true;
-      process.exit(0);
     }
   });
 
@@ -25,9 +24,9 @@ export const Footer = observer(() => {
 
   return (
     <Box marginY={1}>
-      <Color gray>
-        <Text bold>{hint}</Text>
-      </Color>
+      <Text bold color="gray">
+        {hint}
+      </Text>
     </Box>
   );
 });

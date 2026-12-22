@@ -1,9 +1,9 @@
 import React, { useContext } from "react";
-import { Text, Box, Color } from "ink";
+import { Text, Box } from "ink";
 import { observer } from "mobx-react-lite";
 
-import { Page } from "../../../api";
-import { StoreContext } from "../../../store";
+import { Page } from "../../../api.js";
+import { StoreContext } from "../../../store.js";
 
 export const ResultsList = observer(() => {
   const store = useContext(StoreContext);
@@ -20,28 +20,28 @@ export const ResultsList = observer(() => {
 const ResultCard = (props: { result: Page; i: number; isSelected: boolean }) => {
   return (
     <Box height={3}>
-      <Box width={2} marginX={1} flexDirection={"row-reverse"}>
+      <Box width={4} flexShrink={0}>
         {props.isSelected ? (
-          <Color green>
-            <Text bold>>> </Text>
-          </Color>
+          <Text bold color="green">
+            {">> "}
+          </Text>
         ) : (
-          <Color green>
-            <Text bold>{props.i + 1}. </Text>
-          </Color>
+          <Text bold color="green">
+            {props.i + 1}.{" "}
+          </Text>
         )}
       </Box>
       <Box flexDirection="column">
         {props.isSelected ? (
-          <Color bgGreen white>
-            <Text bold>{props.result.title} </Text>
-          </Color>
+          <Text bold color="white" backgroundColor="green">
+            {props.result.title}{" "}
+          </Text>
         ) : (
-          <Color green>
-            <Text bold>{props.result.title} </Text>
-          </Color>
+          <Text bold color="green">
+            {props.result.title}{" "}
+          </Text>
         )}
-        <Box textWrap={"wrap"}>{props.result.description} </Box>
+        <Text>{props.result.description} </Text>
       </Box>
     </Box>
   );
