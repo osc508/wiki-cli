@@ -26,6 +26,7 @@ beforeEach(() => {
     selectedIndex: 0,
     error: null,
     isDetailsOpen: false,
+    isArticleLoading: false,
   });
 });
 
@@ -67,7 +68,11 @@ const start = async (t, { isSupported = true } = {}) => {
       for (const node of update.nodes ?? []) nodes.set(node.id, node);
     }
     const list = id => [nodes.get(id), ...(nodes.get(id).children ?? []).flatMap(list)];
-    return { nodes: list(root), focused: nodes.get(focus), active: nodes.get(nodes.get(focus).active) };
+    return {
+      nodes: list(root),
+      focused: nodes.get(focus),
+      active: nodes.get(nodes.get(focus).active),
+    };
   };
   const find = (role, label) =>
     tree().nodes.find(node => node.role === role && (!label || node.label === label));
@@ -130,13 +135,68 @@ test("clicking a result opens its summary, and dismissing that goes back", async
   Object.assign(store, { input: "otter", results: otters });
   const app = await start(t);
   await app.act(app.find("option", "Otterbein University"), "click");
-  assert.equal(app.find("document").value, "About Otterbein University");
-  assert.equal(app.focused().role, "document");
+  assert.equal(app.focused().value, "Otterbein University. About Otterbein University");
 
-  await app.act(app.find("document"), "dismiss");
+  await app.act(app.focused(), "dismiss");
   assert.equal(store.isDetailsOpen, false);
   assert.equal(app.focused().label, "Keywords");
   assert.equal(app.active().label, "Otterbein University");
+});
+
+test("the arrow keys move the focus through the summary's paragraphs", async t => {
+  // More than fit on the screen, which has 30 rows.
+  const text = Array.from({ length: 20 }, (_, i) => `Paragraph ${i + 1}.`).join("\n\n");
+  store.updateArticle = async () => {
+    store.article.title = store.selectedTitle;
+    store.article.summary = text;
+  };
+  Object.assign(store, { input: "otter", results: otters });
+  const app = await start(t);
+  await app.send("\r");
+  // VoiceOver doesn't say what the paragraph is in, so the title comes first.
+  assert.equal(app.focused().value, "Otter. Paragraph 1.");
+  const [up, down, home, end] = ["A", "B", "H", "F"].map(key => `\u001B[${key}`);
+  for (const [key, expected] of [
+    [down, 2],
+    [up, 1],
+    [end, 20],
+    [down, 20],
+    [up, 19],
+    [home, 1],
+    [up, 1],
+  ]) {
+    await app.send(key);
+    assert.equal(app.focused().value, `Paragraph ${expected}.`);
+  }
+});
+
+test("a summary without a text still has the focus", async t => {
+  store.updateArticle = async () => {
+    store.article.title = store.selectedTitle;
+    store.article.summary = "";
+  };
+  Object.assign(store, { input: "otter", results: otters });
+  const app = await start(t);
+  await app.send("\r");
+  assert.equal(app.focused().value, "Otter");
+});
+
+test("the focus is on the loading message until the summary is there", async t => {
+  let finish;
+  store.updateArticle = async () => {
+    store.article.title = store.selectedTitle;
+    store.isArticleLoading = true;
+    await new Promise(resolve => (finish = resolve));
+    store.article.summary = "About otters";
+    store.isArticleLoading = false;
+  };
+  Object.assign(store, { input: "otter", results: otters });
+  const app = await start(t);
+  await app.send("\r");
+  assert.equal(app.focused().label, "Loading...");
+  finish();
+  await delay(100);
+  assert.equal(app.focused().value, "Otter. About otters");
 });
 
 test("the status says why there are no results", async t => {

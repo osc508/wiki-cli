@@ -1,15 +1,15 @@
 import React, { useContext } from "react";
-import { Box, Text, useInput, useIsScreenReaderEnabled } from "ink";
+import { Box, Text, useInput } from "ink";
 import { observer } from "mobx-react-lite";
 import open from "open";
 
 import { StoreContext } from "../../../store.js";
 import { useTreeLabel } from "../../../useTreeLabel.js";
+import { Summary } from "./Summary.js";
 
 export const Details = observer(() => {
   const store = useContext(StoreContext);
   const treeLabel = useTreeLabel();
-  const isScreenReaderEnabled = useIsScreenReaderEnabled();
   useInput((input, key) => {
     if (!key) return;
 
@@ -29,20 +29,24 @@ export const Details = observer(() => {
       <Box borderStyle="double" alignSelf="flex-start" aria-role="heading" aria-level={1}>
         <Text bold>{store.article.title}</Text>
       </Box>
-      <Box
-        marginTop={1}
-        aria-role="document"
-        aria-label={treeLabel(store.article.title)}
-        aria-valuetext={store.article.summary}
-        aria-live="polite"
-        accessibilityFocused
-        accessibilityActions={{ dismiss: store.toggleDetails }}
-      >
-        {/* The value has the whole text, also when it's too long for the screen. Ink's own screen
-            reader mode prints this instead. */}
-        <Box aria-hidden={!isScreenReaderEnabled}>
-          <Text>{store.article.summary}</Text>
-        </Box>
+      <Box marginTop={1}>
+        {store.isArticleLoading ? (
+          // Keeps the focus until there's something to read.
+          <Box
+            aria-role="status"
+            aria-label={treeLabel("Loading...")}
+            accessibilityFocused
+            accessibilityActions={{ dismiss: store.toggleDetails }}
+          >
+            <Text>Loading...</Text>
+          </Box>
+        ) : (
+          <Summary
+            title={store.article.title}
+            text={store.article.summary}
+            onDismiss={store.toggleDetails}
+          />
+        )}
       </Box>
     </Box>
   );

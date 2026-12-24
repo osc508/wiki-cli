@@ -70,16 +70,19 @@ export class Store {
   // article
   @observable
   accessor article: Article = { type: "Article", title: "", summary: "" };
+  @observable
+  accessor isArticleLoading: boolean = false;
   @action
   updateArticle = async () => {
     this.article.title = this.selectedTitle;
-    this.article.summary = "Loading...";
+    this.isArticleLoading = true;
     const article = await fetchArticle(this.selectedPageID);
     if (article.type === "SearchError") {
       this.article.summary = article.reason;
     } else {
       this.article.summary = article.summary;
     }
+    this.isArticleLoading = false;
   };
 
   // results
