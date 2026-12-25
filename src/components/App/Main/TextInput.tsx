@@ -21,11 +21,17 @@ export const TextInput = (props: {
   label: string;
   /** Whether there is a list to choose from below the field. */
   hasResults: boolean;
+  /** False while the user is at an item of that list. Typing still goes here. */
+  isFocused: boolean;
   value: string;
   onChange: (value: string) => void;
+  /** Called when a key moves the caret, even at the end of the text. */
+  onMove: () => void;
 }) => {
   const treeLabel = useTreeLabel();
-  const [caret, setCaret] = useState(props.value.length);
+  const [lastCaret, setCaret] = useState(props.value.length);
+  // The text can also be cleared from outside.
+  const caret = Math.min(lastCaret, props.value.length);
   // Several keys can arrive before the next render.
   const current = useRef({ value: props.value, caret });
   current.current = { value: props.value, caret };
@@ -41,8 +47,13 @@ export const TextInput = (props: {
     const { value, caret } = current.current;
     if (key.leftArrow) {
       update(value, previousStop(value, caret));
+      props.onMove();
     } else if (key.rightArrow) {
       update(value, nextStop(value, caret));
+      props.onMove();
+    } else if (key.home || key.end) {
+      update(value, key.home ? 0 : value.length);
+      props.onMove();
     } else if (key.backspace || key.delete) {
       const start = previousStop(value, caret);
       update(value.slice(0, start) + value.slice(caret), start);
@@ -58,13 +69,15 @@ export const TextInput = (props: {
       aria-label={treeLabel(props.label)}
       aria-valuetext={props.value}
       aria-state={{ expanded: props.hasResults }}
-      // The arrow keys move through the results, but typing goes here, so the focus stays here too.
-      accessibilityFocused
+      accessibilityFocused={props.isFocused}
       accessibilitySelection={{ anchor: caret, focus: caret }}
       accessibilityActions={{
         setValue: value => update(value, value.length),
         // There's no selection here, only a caret.
-        setSelection: ({ focus }) => update(current.current.value, focus),
+        setSelection: ({ focus }) => {
+          update(current.current.value, focus);
+          props.onMove();
+        },
       }}
     >
       <Text>

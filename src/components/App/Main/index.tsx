@@ -15,6 +15,8 @@ export const Main = () => {
       store.selectNext();
     } else if (key.return) {
       store.toggleDetails();
+    } else if (key.escape) {
+      store.escape();
     }
   });
 

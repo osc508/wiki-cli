@@ -48,8 +48,11 @@ export const Footer = observer(() => {
   }
 
   let hint;
-  if (store.results.length > 0) {
-    hint = `Press ENTER to read article summary`;
+  if (store.hasList) {
+    hint =
+      store.selectedIndex >= 0
+        ? `Press ENTER to read article summary`
+        : `Press UP or DOWN to choose an article`;
   } else {
     hint = ` `;
   }

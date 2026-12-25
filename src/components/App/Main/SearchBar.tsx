@@ -16,9 +16,11 @@ export const SearchBar = observer(() => {
       </Text>
       <TextInput
         label="Keywords"
-        hasResults={store.results.length > 0}
+        hasResults={store.hasList}
+        isFocused={!store.hasList || store.selectedIndex < 0}
         value={store.input}
         onChange={store.updateInputs}
+        onMove={store.selectNone}
       />
       {/* Takes no space, and is only there for screen readers and agents. */}
       <Box aria-role="status" aria-valuetext={store.status}>

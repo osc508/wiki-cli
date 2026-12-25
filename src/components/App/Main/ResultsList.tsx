@@ -10,7 +10,7 @@ export const ResultsList = observer(() => {
   const store = useContext(StoreContext);
   const treeLabel = useTreeLabel();
 
-  if (store.results.length === 0) return null;
+  if (!store.hasList) return null;
 
   return (
     <Box flexDirection={"column"} aria-role="listbox" aria-label={treeLabel("Results")}>
@@ -48,7 +48,8 @@ const ResultCard = (props: {
       aria-label={treeLabel(props.result.title)}
       aria-description={props.result.description}
       aria-state={{ selected: props.isSelected }}
-      accessibilityActive={props.isSelected}
+      // The arrow keys bring the user here, and any other key takes them back to the search field.
+      accessibilityFocused={props.isSelected}
       accessibilityActions={{ click: props.onClick, focus: props.onFocus }}
     >
       <Box width={4} flexShrink={0}>

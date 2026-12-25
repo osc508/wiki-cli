@@ -7,6 +7,9 @@ import debounce from "lodash/debounce.js";
 // Actions here go on changing the store after an await.
 configure({ enforceActions: "never" });
 
+/** The user is in the search field, and hasn't gone to a result. */
+const NONE = -1;
+
 export class Store {
   // input
   @observable
@@ -14,6 +17,8 @@ export class Store {
   @action
   updateInputs = (value: string) => {
     this.input = value;
+    this.selectedIndex = NONE;
+    this.isListOpen = true;
     this.debouncedSearch();
   };
   @action
@@ -30,19 +35,39 @@ export class Store {
       this.error = data;
       this.results = [];
     }
-    this.selectedIndex = 0;
+    this.selectedIndex = NONE;
   }, 200);
 
   // selectedIndex
   @observable
-  accessor selectedIndex: number = 0;
+  accessor selectedIndex: number = NONE;
+  /** Down and Up go into the list from the search field, and around its ends. */
   @action
   selectNext = () => {
-    this.select(this.selectedIndex + 1);
+    this.isListOpen = true;
+    this.select((this.selectedIndex + 1) % this.results.length);
   };
   @action
   selectPrev = () => {
-    this.select(this.selectedIndex - 1);
+    this.isListOpen = true;
+    this.select(this.selectedIndex > 0 ? this.selectedIndex - 1 : this.results.length - 1);
+  };
+  /** Goes back to the search field, and leaves the list showing. */
+  @action
+  selectNone = () => {
+    this.selectedIndex = NONE;
+  };
+  /** Closes the list, or clears the search if it's closed already. */
+  @action
+  escape = () => {
+    if (this.hasList) {
+      this.selectNone();
+      this.isListOpen = false;
+    } else {
+      this.updateInputs("");
+      this.results = [];
+      this.error = null;
+    }
   };
   @action
   select = (index: number) => {
@@ -89,6 +114,14 @@ export class Store {
   @observable
   accessor results: Page[] = [];
 
+  @observable
+  accessor isListOpen: boolean = true;
+  /** Whether there are results on the screen. */
+  @computed
+  get hasList(): boolean {
+    return this.isListOpen && this.results.length > 0;
+  }
+
   /** What came of the search, in words. */
   @computed
   get status(): string {
@@ -96,7 +129,7 @@ export class Store {
       return "";
     } else if (this.error) {
       return this.error.reason;
-    } else if (this.results.length === 0) {
+    } else if (!this.hasList) {
       return "";
     }
     return this.results.length === 1 ? "1 result" : `${this.results.length} results`;
@@ -109,7 +142,7 @@ export class Store {
   toggleDetails = () => {
     if (this.isDetailsOpen) {
       this.isDetailsOpen = false;
-    } else if (this.results.length > 0) {
+    } else if (this.hasList && this.selectedIndex !== NONE) {
       this.updateArticle();
       this.isDetailsOpen = true;
     }
