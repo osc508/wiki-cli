@@ -22,10 +22,11 @@ export const SearchBar = observer(() => {
         onChange={store.updateInputs}
         onMove={store.selectNone}
       />
-      {/* Takes no space, and is only there for screen readers and agents. */}
-      <Box aria-role="status" aria-valuetext={store.status}>
-        {isScreenReaderEnabled && <Text>{store.status}</Text>}
-      </Box>
+      {isScreenReaderEnabled && (
+        <Box aria-role="status">
+          <Text>{store.status}</Text>
+        </Box>
+      )}
     </Box>
   );
 });

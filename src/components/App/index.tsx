@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { Box, Text, useApp } from "ink";
+import { Box, Text, useApp, useIsScreenReaderEnabled } from "ink";
 import { observer } from "mobx-react-lite";
 
 import { StoreContext } from "../../store.js";
@@ -9,6 +9,7 @@ import { Details } from "./Details/index.js";
 
 export const App = observer((props: { keywords: string; hl: string }) => {
   const store = useContext(StoreContext);
+  const isScreenReaderEnabled = useIsScreenReaderEnabled();
   useEffect(() => {
     store.lang = props.hl;
   }, []);
@@ -28,6 +29,9 @@ export const App = observer((props: { keywords: string; hl: string }) => {
     return (
       <Box flexDirection={"column"}>
         {!store.isDetailsOpen ? <Main /> : <Details />}
+        {/* Takes no space, and is only there for screen readers and agents. It stays while a summary is
+            open, or the count would be announced again on the way back, over the result. */}
+        {!isScreenReaderEnabled && <Box aria-role="status" aria-valuetext={store.status} />}
         <Footer />
       </Box>
     );
