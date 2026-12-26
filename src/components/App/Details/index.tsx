@@ -1,13 +1,15 @@
 import React, { useContext } from "react";
 import { Box, Text, useInput } from "ink";
-import InkBox from "ink-box";
 import { observer } from "mobx-react-lite";
 import open from "open";
 
-import { StoreContext } from "../../../store";
+import { StoreContext } from "../../../store.js";
+import { useTreeLabel } from "../../../useTreeLabel.js";
+import { Summary } from "./Summary.js";
 
 export const Details = observer(() => {
   const store = useContext(StoreContext);
+  const treeLabel = useTreeLabel();
   useInput((input, key) => {
     if (!key) return;
 
@@ -24,11 +26,27 @@ export const Details = observer(() => {
 
   return (
     <Box flexDirection="column" marginY={1}>
-      <InkBox borderStyle="double">
+      <Box borderStyle="double" alignSelf="flex-start" aria-role="heading" aria-level={1}>
         <Text bold>{store.article.title}</Text>
-      </InkBox>
-      <Box textWrap="wrap" marginTop={1}>
-        {store.article.summary}
+      </Box>
+      <Box marginTop={1}>
+        {store.isArticleLoading ? (
+          // Keeps the focus until there's something to read.
+          <Box
+            aria-role="status"
+            aria-label={treeLabel("Loading...")}
+            accessibilityFocused
+            accessibilityActions={{ dismiss: store.toggleDetails }}
+          >
+            <Text aria-hidden>Loading...</Text>
+          </Box>
+        ) : (
+          <Summary
+            title={store.article.title}
+            text={store.article.summary}
+            onDismiss={store.toggleDetails}
+          />
+        )}
       </Box>
     </Box>
   );

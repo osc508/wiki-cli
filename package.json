@@ -10,7 +10,8 @@
     "prepare": "npm run build",
     "build": "tsc",
     "watch": "tsc -w",
-    "debug": "node --inspect=0.0.0.0:13579 --nolazy -r ts-node/register ./src/index.ts"
+    "test": "npm run build && node --test test/*.test.js",
+    "debug": "npm run build && node --inspect=127.0.0.1:13579 --enable-source-maps ./bin/wiki"
   },
   "files": [
     "dist/**/*",
@@ -37,39 +38,37 @@
   },
   "homepage": "https://github.com/hexrcs/wiki-cli#readme",
   "dependencies": {
+    "chalk": "^5.6.2",
     "cheerio": "^1.0.0-rc.3",
-    "got": "^10.2.2",
-    "ink": "^2.6.0",
-    "ink-big-text": "^1.0.1",
-    "ink-box": "^1.0.0",
-    "ink-gradient": "^1.0.0",
-    "ink-spinner": "^3.0.1",
-    "ink-text-input": "^3.2.2",
+    "got": "^16.3.2",
+    "ink": "file:../ink-osc508",
+    "ink-big-text": "^2.0.0",
+    "ink-gradient": "^4.0.1",
     "lodash": "^4.17.15",
     "minimist": "^1.2.0",
-    "mobx": "^5.15.2",
-    "mobx-react-lite": "^1.5.2",
+    "mobx": "^7.1.8",
+    "mobx-react-lite": "^5.1.4",
     "open": "^7.0.0",
-    "react": "^16.12.0",
+    "react": "^19.3.1",
     "terminal-image": "^0.2.0",
-    "ts-node": "^8.6.2",
-    "typescript": "^3.7.4",
+    "typescript": "^5.9.3",
     "wtf_wikipedia": "^7.8.1"
   },
   "devDependencies": {
     "@types/cheerio": "^0.22.15",
-    "@types/got": "^9.6.9",
-    "@types/lodash": "^4.14.149",
+    "@types/lodash": "^4.17.20",
     "@types/minimist": "^1.2.0",
-    "@types/node": "^13.1.6",
-    "@types/react": "^16.9.17",
-    "eslint": "^6.8.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
     "husky": "^4.0.7",
-    "ink-testing-library": "^1.0.3",
-    "jest": "^24.9.0",
-    "jest-serializer-ansi": "^1.0.3",
-    "prettier": "^1.19.1",
-    "pretty-quick": "^2.0.1",
-    "ts-jest": "^24.3.0"
+    "prettier": "^3.10.3",
+    "pretty-quick": "^4.2.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "osc508": "file:../typescript"
   }
 }

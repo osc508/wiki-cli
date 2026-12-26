@@ -1,33 +1,65 @@
 import React, { useContext } from "react";
-import { Text, Box, Color, useInput } from "ink";
+import { Text, Box, useInput, useIsScreenReaderEnabled } from "ink";
 import { observer } from "mobx-react-lite";
-import { StoreContext, Store } from "../../store";
+import open from "open";
+import { StoreContext } from "../../store.js";
+import { useTreeLabel } from "../../useTreeLabel.js";
+
+const style = { bold: true, color: "gray" };
 
 export const Footer = observer(() => {
   const store = useContext(StoreContext);
+  const treeLabel = useTreeLabel();
+  const isScreenReaderEnabled = useIsScreenReaderEnabled();
   useInput((input, key) => {
     if (!key) return;
 
-    if (input === "c") {
+    if (key.ctrl && input === "c") {
       store.isCleanUpTime = true;
-      process.exit(0);
     }
   });
 
-  let hint;
   if (store.isDetailsOpen) {
-    hint = `Press ENTER to open article in browser, ESC or Q to return to search`;
-  } else if (store.results.length > 0) {
-    hint = `Press ENTER to read article summary`;
+    return (
+      <Box marginY={1} flexWrap="wrap">
+        {/* The buttons say what they do. */}
+        <Text {...style} aria-hidden={!isScreenReaderEnabled}>
+          {"Press "}
+        </Text>
+        <Box
+          aria-role="button"
+          aria-label={treeLabel("Open article in browser")}
+          accessibilityActions={{ click: () => void open(store.selectedURL) }}
+        >
+          <Text {...style}>ENTER to open article in browser</Text>
+        </Box>
+        <Text {...style} aria-hidden={!isScreenReaderEnabled}>
+          {", "}
+        </Text>
+        <Box
+          aria-role="button"
+          aria-label={treeLabel("Return to search")}
+          accessibilityActions={{ click: store.toggleDetails }}
+        >
+          <Text {...style}>ESC or Q to return to search</Text>
+        </Box>
+      </Box>
+    );
+  }
+
+  let hint;
+  if (store.hasList) {
+    hint =
+      store.selectedIndex >= 0
+        ? `Press ENTER to read article summary`
+        : `Press UP or DOWN to choose an article`;
   } else {
     hint = ` `;
   }
 
   return (
     <Box marginY={1}>
-      <Color gray>
-        <Text bold>{hint}</Text>
-      </Color>
+      <Text {...style}>{hint}</Text>
     </Box>
   );
 });

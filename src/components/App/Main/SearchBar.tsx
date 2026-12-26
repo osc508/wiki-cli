@@ -1,18 +1,32 @@
 import React, { useContext } from "react";
-import { Text, Box, Color } from "ink";
-import TextInput from "ink-text-input";
+import { Text, Box, useIsScreenReaderEnabled } from "ink";
 import { observer } from "mobx-react-lite";
-import { StoreContext } from "../../../store";
+import { StoreContext } from "../../../store.js";
+import { TextInput } from "./TextInput.js";
 
 export const SearchBar = observer(() => {
   const store = useContext(StoreContext);
+  const isScreenReaderEnabled = useIsScreenReaderEnabled();
 
   return (
     <Box marginY={1}>
-      <Color blue>
-        <Text bold>Keywords: </Text>
-      </Color>
-      <TextInput value={store.input} onChange={store.updateInputs} />
+      {/* The field has the same name. */}
+      <Text bold color="blue" aria-hidden={!isScreenReaderEnabled}>
+        {"Keywords: "}
+      </Text>
+      <TextInput
+        label="Keywords"
+        hasResults={store.hasList}
+        isFocused={!store.hasList || store.selectedIndex < 0}
+        value={store.input}
+        onChange={store.updateInputs}
+        onMove={store.selectNone}
+      />
+      {isScreenReaderEnabled && (
+        <Box aria-role="status">
+          <Text>{store.status}</Text>
+        </Box>
+      )}
     </Box>
   );
 });
