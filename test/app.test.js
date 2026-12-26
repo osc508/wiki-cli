@@ -23,7 +23,7 @@ beforeEach(() => {
   Object.assign(store, {
     input: "",
     results: [],
-    selectedIndex: 0,
+    selectedIndex: -1,
     error: null,
     isDetailsOpen: false,
     isArticleLoading: false,
@@ -112,7 +112,7 @@ test("Backspace deletes an emoji whole", async t => {
   assert.equal(store.input, "a");
 });
 
-test("results are options, and the current one follows the arrow keys while the field keeps the focus", async t => {
+test("results are options, the arrow keys move the focus to one, and typing moves it back", async t => {
   const app = await start(t);
   Object.assign(store, { input: "otter", results: otters });
   await delay(100);
@@ -122,13 +122,18 @@ test("results are options, and the current one follows the arrow keys while the 
   );
   assert.equal(app.find("status").value, "2 results");
   assert.equal(app.focused().label, "Keywords");
-  assert.equal(app.active().label, "Otter");
+  assert.equal(app.active(), undefined);
 
   await app.send("\u001B[B");
-  assert.equal(app.focused().label, "Keywords");
-  assert.equal(app.active().label, "Otterbein University");
+  const first = app.focused().label;
+  await app.send("\u001B[B");
+  assert.deepEqual([first, app.focused().label], ["Otter", "Otterbein University"]);
   await app.act(app.find("option", "Otter"), "focus");
   assert.equal(store.selectedIndex, 0);
+  assert.equal(app.focused().label, "Otter");
+
+  await app.send("s");
+  assert.equal(app.focused().label, "Keywords");
 });
 
 test("clicking a result opens its summary, and dismissing that goes back", async t => {
@@ -139,8 +144,7 @@ test("clicking a result opens its summary, and dismissing that goes back", async
 
   await app.act(app.focused(), "dismiss");
   assert.equal(store.isDetailsOpen, false);
-  assert.equal(app.focused().label, "Keywords");
-  assert.equal(app.active().label, "Otterbein University");
+  assert.equal(app.focused().label, "Otterbein University");
 });
 
 test("the arrow keys move the focus through the summary's paragraphs", async t => {
@@ -150,7 +154,7 @@ test("the arrow keys move the focus through the summary's paragraphs", async t =
     store.article.title = store.selectedTitle;
     store.article.summary = text;
   };
-  Object.assign(store, { input: "otter", results: otters });
+  Object.assign(store, { input: "otter", results: otters, selectedIndex: 0 });
   const app = await start(t);
   await app.send("\r");
   // VoiceOver doesn't say what the paragraph is in, so the title comes first.
@@ -175,7 +179,7 @@ test("a summary without a text still has the focus", async t => {
     store.article.title = store.selectedTitle;
     store.article.summary = "";
   };
-  Object.assign(store, { input: "otter", results: otters });
+  Object.assign(store, { input: "otter", results: otters, selectedIndex: 0 });
   const app = await start(t);
   await app.send("\r");
   assert.equal(app.focused().value, "Otter");
@@ -190,7 +194,7 @@ test("the focus is on the loading message until the summary is there", async t =
     store.article.summary = "About otters";
     store.isArticleLoading = false;
   };
-  Object.assign(store, { input: "otter", results: otters });
+  Object.assign(store, { input: "otter", results: otters, selectedIndex: 0 });
   const app = await start(t);
   await app.send("\r");
   assert.equal(app.focused().label, "Loading...");

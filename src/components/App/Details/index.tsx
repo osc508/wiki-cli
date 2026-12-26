@@ -38,7 +38,7 @@ export const Details = observer(() => {
             accessibilityFocused
             accessibilityActions={{ dismiss: store.toggleDetails }}
           >
-            <Text>Loading...</Text>
+            <Text aria-hidden>Loading...</Text>
           </Box>
         ) : (
           <Summary
